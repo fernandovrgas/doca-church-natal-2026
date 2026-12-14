@@ -1,6 +1,6 @@
 "use client";
 // Painel de aprovação. Toda mensagem chega aqui como "pendente" e só vai para o telão quando alguém aprova.
-// Pensado para celular ou tablet na mão de quem modera: botões grandes, atualiza sozinho a cada 3 s.
+// Pensado para celular ou tablet na mão de quem modera: botões grandes, atualiza sozinho a cada 5 s.
 // No computador: A aprova e R reprova a primeira da fila.
 import { useCallback, useEffect, useRef, useState } from "react";
 import Estrela8 from "@/components/Estrela8";
@@ -41,10 +41,18 @@ export default function Admin() {
     }
   }, []);
 
+  // Consulta a cada 5 s e só com a aba visível: poupa comandos do Redis (plano gratuito) sem atrasar a moderação.
   useEffect(() => {
     carregar();
-    const iv = setInterval(carregar, 3000);
-    return () => clearInterval(iv);
+    const iv = setInterval(() => {
+      if (!document.hidden) carregar();
+    }, 5000);
+    const voltou = () => !document.hidden && carregar();
+    document.addEventListener("visibilitychange", voltou);
+    return () => {
+      clearInterval(iv);
+      document.removeEventListener("visibilitychange", voltou);
+    };
   }, [carregar]);
 
   const pendentes = msgs.filter((m) => m.status === "pendente").sort((a, b) => a.criadoEm - b.criadoEm); // mais antiga primeiro
