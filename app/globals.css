@@ -1,0 +1,171 @@
+@import "tailwindcss";
+
+/* Fontes (carregadas por next/font no layout, servidas do próprio domínio). */
+@theme inline {
+  --font-titulo: var(--font-cinzel), "Times New Roman", serif; /* títulos em caixa alta, como o "VIDA" da arte */
+  --font-serif: var(--font-cormorant), Georgia, serif; /* mensagens e textos de apoio elegantes */
+  --font-corpo: var(--font-nunito), system-ui, sans-serif; /* interface: campos, botões, textos pequenos */
+  --font-especial: var(--font-bebas), Impact, sans-serif; /* textos especiais curtos (Doca) */
+}
+
+/* Cores medidas na arte do Especial VIDA (vida-key-visual.jpg). */
+@theme {
+  --color-vinho-950: #2a070d;
+  --color-vinho-900: #3a0d15; /* fundo */
+  --color-vinho-800: #4a1520; /* relevo do padrão */
+  --color-vinho-700: #5e1d2a;
+  --color-ouro-300: #dfbc7c; /* dourado claro */
+  --color-ouro-500: #b28e52; /* dourado médio */
+  --color-ouro-700: #a7823e; /* dourado escuro */
+  --color-creme: #f3e6cf; /* texto sobre vinho */
+}
+
+html,
+body {
+  background: #2a070d;
+  color: var(--color-creme);
+}
+body {
+  font-family: var(--font-corpo);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Fundo VIDA: vinho + papel + padrão botânico em relevo (SVG leve) + luz suave no alto + vinheta. */
+.fundo-vida {
+  background-color: #3a0d15;
+  background-image:
+    url("/papel.svg"),
+    url("/botanico.svg"),
+    radial-gradient(ellipse 80% 55% at 50% 22%, rgba(120, 38, 54, 0.5), transparent 70%),
+    radial-gradient(ellipse at 50% 50%, transparent 52%, rgba(20, 3, 7, 0.6) 100%);
+  background-size: 240px 240px, 720px 720px, auto, auto;
+}
+
+/* Dourado foil: gradiente metálico com brilho lento. */
+.foil {
+  background-image: linear-gradient(
+    100deg,
+    #a7823e 0%,
+    #dfbc7c 22%,
+    #b28e52 40%,
+    #f6e2ac 52%,
+    #b28e52 62%,
+    #dfbc7c 80%,
+    #a7823e 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 9s ease-in-out infinite;
+}
+@keyframes shimmer {
+  0%, 100% { background-position: 100% 0; }
+  50% { background-position: 0% 0; }
+}
+
+/* Campo de texto: vinho escuro, borda dourada fina, foco com brilho dourado. */
+.campo {
+  width: 100%;
+  background: rgba(42, 7, 13, 0.85);
+  border: 1px solid rgba(178, 142, 82, 0.7);
+  border-radius: 6px;
+  color: var(--color-creme);
+  padding: 14px 16px;
+  font-size: 17px; /* 16px ou mais evita o zoom automático no iPhone */
+  line-height: 1.5;
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+.campo::placeholder { color: rgba(243, 230, 207, 0.58); }
+.campo:focus {
+  outline: none;
+  border-color: #dfbc7c;
+  box-shadow: 0 0 0 1px #dfbc7c, 0 0 22px rgba(223, 188, 124, 0.45);
+}
+
+/* Botão dourado foil com texto vinho. */
+.btn-ouro {
+  background-image: linear-gradient(100deg, #a7823e, #dfbc7c 45%, #c9a24a 72%, #dfbc7c);
+  background-size: 200% 100%;
+  color: #3a0d15;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  border-radius: 6px;
+  padding: 16px 20px;
+  width: 100%;
+  font-size: 17px;
+  transition: background-position 0.5s, transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.btn-ouro:hover:not(:disabled) { background-position: 100% 0; box-shadow: 0 8px 30px rgba(223, 188, 124, 0.3); }
+.btn-ouro:active:not(:disabled) { transform: translateY(1px); }
+.btn-ouro:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-ouro:focus-visible,
+.btn-fantasma:focus-visible,
+button:focus-visible,
+a:focus-visible { outline: 2px solid #f6e2ac; outline-offset: 3px; }
+
+/* Linha dourada fina com estrela no meio. */
+.filete {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #b28e52, transparent);
+}
+
+/* ---------- Animações ---------- */
+@keyframes aparecer { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.aparecer { animation: aparecer 0.7s ease-out both; }
+
+/* Sucesso: estrela dourada sobe e se acende. */
+@keyframes subir-estrela {
+  0% { opacity: 0; transform: translateY(140px) scale(0.5) rotate(-20deg); filter: drop-shadow(0 0 0 rgba(223, 188, 124, 0)); }
+  35% { opacity: 1; }
+  70% { transform: translateY(-8px) scale(1.08) rotate(6deg); }
+  100% { opacity: 1; transform: none; filter: drop-shadow(0 0 22px rgba(223, 188, 124, 0.85)); }
+}
+.estrela-sobe { animation: subir-estrela 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes brilho-respira { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
+.estrela-respira { animation: brilho-respira 3.2s ease-in-out infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+.girando { animation: girar 1.4s linear infinite; }
+
+/* Telão: entrada da mensagem em destaque (fade + leve zoom + brilho dourado). */
+@keyframes destaque-entra {
+  0% { opacity: 0; transform: scale(0.93); filter: blur(8px) brightness(1.8); }
+  55% { opacity: 1; filter: blur(0) brightness(1.25); }
+  100% { opacity: 1; transform: scale(1); filter: none; }
+}
+@keyframes destaque-sai { to { opacity: 0; transform: scale(1.03); filter: blur(4px); } }
+.destaque-entra { animation: destaque-entra 1.2s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+.destaque-sai { animation: destaque-sai 0.5s ease-in both; }
+@keyframes cartao-entra { from { opacity: 0; transform: translateY(14px); } to { opacity: var(--op, 0.55); transform: none; } }
+.cartao-entra { animation: cartao-entra 0.9s ease-out both; }
+
+/* Poeira de luz: partículas douradas subindo devagar. */
+@keyframes poeira {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  15% { opacity: var(--o, 0.4); }
+  85% { opacity: var(--o, 0.4); }
+  100% { transform: translate3d(var(--dx, 20px), -1180px, 0); opacity: 0; }
+}
+.poeira {
+  position: absolute;
+  bottom: -20px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #f6e2ac 0%, rgba(223, 188, 124, 0.35) 60%, transparent 70%);
+  animation: poeira var(--t, 30s) linear var(--d, 0s) infinite;
+  will-change: transform, opacity;
+}
+@keyframes cintila { 0%, 100% { opacity: var(--a, 0.2); } 50% { opacity: calc(var(--a, 0.2) * 2.2); } }
+.cintila { animation: cintila var(--t, 6s) ease-in-out var(--d, 0s) infinite; }
+
+/* Respeita quem prefere menos movimento: tudo termina na hora, sem loops. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
