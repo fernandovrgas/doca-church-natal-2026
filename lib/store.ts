@@ -48,7 +48,20 @@ function paraHash(m: Mensagem): Record<string, string> {
   return h;
 }
 
-function deHash(h: Record<string, unknown> | null | undefined): Mensagem | null {
+/** Com automaticDeserialization desligado, o Upstash devolve o hgetall como lista solta [campo, valor, ...]
+ *  em vez de objeto. Aceitamos os dois formatos. */
+function paraObjeto(h: unknown): Record<string, unknown> | null {
+  if (!h) return null;
+  if (Array.isArray(h)) {
+    const o: Record<string, unknown> = {};
+    for (let i = 0; i + 1 < h.length; i += 2) o[String(h[i])] = h[i + 1];
+    return o;
+  }
+  return h as Record<string, unknown>;
+}
+
+function deHash(bruto: unknown): Mensagem | null {
+  const h = paraObjeto(bruto);
   if (!h || !h.id) return null;
   return {
     id: String(h.id),
@@ -85,7 +98,7 @@ async function lerVarias(ids: string[]): Promise<Mensagem[]> {
   if (!redis) return ids.map((i) => memoria().get(i)).filter((m): m is Mensagem => !!m);
   const p = redis.pipeline();
   ids.forEach((id) => p.hgetall(kMsg(id)));
-  const res = (await p.exec()) as (Record<string, unknown> | null)[];
+  const res = (await p.exec()) as unknown[];
   return res.map(deHash).filter((m): m is Mensagem => !!m);
 }
 
@@ -102,7 +115,7 @@ export async function criar(m: Mensagem): Promise<void> {
 
 export async function obter(id: string): Promise<Mensagem | null> {
   if (!redis) return memoria().get(id) ?? null;
-  return deHash((await redis.hgetall(kMsg(id))) as Record<string, unknown> | null);
+  return deHash(await redis.hgetall(kMsg(id)));
 }
 
 /** Muda o status. Ao aprovar, grava o momento da aprovação (o telão busca por ele). */
